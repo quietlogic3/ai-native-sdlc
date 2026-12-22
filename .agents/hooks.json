@@ -1,0 +1,31 @@
+{
+  "sdlc": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./adapter.sh gate || echo '{\"decision\":\"deny\",\"reason\":\"gate adapter failed\"}'"
+          }
+        ]
+      },
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./adapter.sh test-lock || echo '{\"decision\":\"deny\",\"reason\":\"test-lock adapter failed\"}'"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [{ "type": "command", "command": "./adapter.sh format" }]
+      }
+    ],
+    "Stop": [{ "type": "command", "command": "./adapter.sh verify", "timeout": 180 }]
+  }
+}

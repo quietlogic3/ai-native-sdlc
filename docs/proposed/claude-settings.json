@@ -1,0 +1,70 @@
+{
+  "permissions": {
+    "allow": ["Bash(npm run verify)", "Bash(npm run verify:quick)", "Bash(npm test)"],
+    "ask": ["Edit(./.github/workflows/**)"],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.claude/settings.json)",
+      "Edit(./.claude/adapter.sh)",
+      "Edit(./.codex/adapter.sh)",
+      "Edit(./.codex/hooks.json)",
+      "Edit(./.codex/rules/**)",
+      "Edit(./.agents/adapter.sh)",
+      "Edit(./.agents/hooks.json)",
+      "Edit(./.githooks/**)",
+      "Edit(./sdlc/checks/**)",
+      "Bash(gh pr merge *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/adapter.sh",
+            "args": ["gate"],
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/adapter.sh",
+            "args": ["test-lock"],
+            "onFailure": "block"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/adapter.sh",
+            "args": ["format"]
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/adapter.sh",
+            "args": ["verify"],
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}
