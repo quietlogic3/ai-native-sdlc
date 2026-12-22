@@ -1,0 +1,11 @@
+prefix_rule(
+    pattern = ["gh", "pr", "merge"],
+    decision = "forbidden",
+    justification = "The owner merges.",
+)
+
+prefix_rule(
+    pattern = ["gh", "workflow", "run", "deploy.yml"],
+    decision = "forbidden",
+    justification = "The owner dispatches deploys.",
+)

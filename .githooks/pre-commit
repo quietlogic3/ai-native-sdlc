@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+case "$(git branch --show-current)" in
+  fix/*) exec "$(dirname "$0")/../sdlc/checks/test-lock-diff.sh" --cached ;;
+esac
